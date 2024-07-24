@@ -1,5 +1,3 @@
-Datacake Code:
-
 function Decoder(payload, payloadB64) {
     // payload is the decoded payload
     // payloadB64 is base64-encoded
@@ -27,6 +25,22 @@ function Decoder(payload, payloadB64) {
             
             return value;
         }
+        
+        function phCalibrationScaler() {
+            // this calculation assumes that the ph sensor outputs higher voltage value while measuring lower pH. No other options are covered with this function.
+            // I am also not caring the for the measurement boundaries of 0 - 14 PH, values can go lower or higher
+            value = (configurationValues.HV_VALUE - configurationValues.LV_VALUE) / (configurationValues.HPH_VALUE - configurationValues.LPH_VALUE);
+            
+            return value;
+        }
+        
+        function phCalibrationOffset() {
+            // this calculation assumes that the ph sensor outputs higher voltage value while measuring lower pH.
+            // The goal is the following. We need to find the hypothetical voltage value for 0 PH. We do: scale * (disctance of lower calibration point from zero PH)
+            var scale = phCalibrationScaler();
+            value =   (configurationValues.LPH_VALUE - 0)  * -1 * scale + configurationValues.LV_VALUE; 
+            return value;
+        }
 
         var deviceID = hex.substr(offset, 16); offset += 16;
         var versionStr = hex.substr(offset, 4); offset += 4;
@@ -41,7 +55,9 @@ function Decoder(payload, payloadB64) {
         var shtHum = toInt(hex.substr(offset, 4)) / 10; offset += 4;
         var timestamp = toInt(hex.substr(offset, 8)); offset += 8;
         
-        var phValue = (2593.333 - adc) / 153.333;
+        
+        var phOffset = phCalibrationOffset();
+        var phValue = (phOffset - adc) / phCalibrationScaler() * -1;
         
         console.log("Device ID :" + deviceID);
         console.log("VersionStr :" + versionStr);
@@ -208,4 +224,3 @@ function Decoder(payload, payloadB64) {
 
     return result;
 }
-
