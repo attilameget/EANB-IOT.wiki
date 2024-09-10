@@ -12,5 +12,17 @@
 
 AT+PRO=2,0
 AT+QBAND=1,20
+AT+5VT=5000 -> for Power up 5VT leg for T-5s and T+5seconds
+
+
+
 
 Full Restart = (5xButton-> Light Out, Long press for start.)
+
+
+NAOH - 0.5Mol / Liter
+
+1.0MOL/L 1L 40gNAOH
+0.5MOL/L 1L 20gNAOH
+0.5MOL/L 0.5L 10gNAOH
+0.5MOL/L 0.25L 5gNAOH 
